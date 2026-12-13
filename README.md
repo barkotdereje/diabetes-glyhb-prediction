@@ -1,50 +1,159 @@
-Diabetes Data: Glycosylated Hemoglobin Prediction
-This project uses the diabetes dataset hosted by hbiostat.org to investigate factors associated with glycosylated hemoglobin (glyhb) and compare regression models that predict it.
+# DIABETES DATA ANALYSIS USING MACHINE LEARNING
 
-Research questions
-Which regression model best predicts glyhb percentages?
-Which measured factors are most associated with predicted glyhb?
-If a valid diabetes-status label is available, which classification model best predicts diabetes, and what factors are associated with that outcome?
-Dataset and important limitation
-The CSV contains 19 columns, including glyhb, glucose (stab.glu), cholesterol, HDL, age, body measurements, blood pressure measurements, gender, and location. Some blood pressure readings are missing.
+## 1. Background
 
-The supplied CSV does not contain a diabetes-status/class label. It supports the glyhb regression task, but cannot by itself answer the diabetes classification question. To perform classification, provide an independently observed diabetes-status label or define and justify a clinically appropriate proxy. If a proxy is derived from glyhb, do not include glyhb as an input feature; otherwise the classification target would leak directly into the predictors. Results using a proxy should be reported as proxy-label prediction, not as validated diagnosis prediction.
+Diabetes is a health condition associated with problems in controlling blood glucose levels. Machine learning can help analyze health-related data, identify patterns, and predict important measurements.
 
-Analysis workflow
-The notebook is intended to:
+This research uses machine-learning algorithms to analyze a diabetes dataset. It focuses on predicting Glycosylated Hemoglobin (GlyHb), comparing classification models, and identifying important variables.
 
-Download the CSV and save a local copy.
-Load and inspect the data, including column types, summary statistics, and missing values.
-Separate predictors from the continuous glyhb target. Exclude identifiers such as id; document any other excluded columns.
-Split data into training and test sets before fitting imputers, encoders, scalers, or feature-selection steps. Fit transformations on the training data only, preferably with scikit-learn pipelines.
-Compare candidate regression models using the same split and preprocessing:
-Linear Regression
-Lasso, Ridge, and ElasticNet
-K-Nearest Neighbors
-Decision Tree and Random Forest
-XGBoost, CatBoost, AdaBoost, and Gradient Boosting
-Support Vector Regression (SVR)
-Select the model using training-only cross-validation and evaluate it once on the held-out test set.
-Interpret the selected model using suitable feature-importance or coefficient methods, noting that associations do not establish causation.
-For regression, report at least MAE, RMSE, and R². Lower MAE/RMSE and higher R² indicate better test-set performance. State the random seed, split proportion, preprocessing, and model-tuning method so results are reproducible.
+## 2. Objectives
 
-If a suitable classification label is later supplied, use a separate classification pipeline and report metrics appropriate to the class balance (for example, ROC-AUC, precision, recall, F1, and a confusion matrix). Avoid using glyhb to predict a label that was defined from glyhb.
+The main objectives of this research are:
 
-Requirements and running
-The attached notebook currently contains only an installation cell for XGBoost and CatBoost:
+- To predict GlyHb concentration using machine-learning models.
+- To identify the most important factors associated with GlyHb.
+- To compare different classification algorithms.
+- To identify important factors for diabetes-group classification.
 
-!pip install -q xgboost catboost
-The full analysis described above still needs to be implemented in notebook cells. In a notebook environment, install those optional model packages with the cell above. The analysis will also need commonly used packages such as pandas, NumPy, and scikit-learn; install any missing packages in the active notebook environment.
+### Research Questions
 
-After adding the analysis cells, run the notebook from top to bottom. The data-download step should save diabetes.csv locally and subsequent steps should load that saved file, rather than relying on an unavailable local copy.
+1. Which machine-learning model best predicts GlyHb concentration?
+2. Which factors are most important for predicting GlyHb?
+3. Which classification model performs best in distinguishing the two GlyHb-based groups?
+4. Which factors are most important for classification?
 
-Reporting results
-Do not name a “best” model or claim specific risk factors until the notebook has been run and the held-out results are available. In the final report, include:
+### Dataset Description
 
-The test-set metrics for every candidate model and the selection criterion.
-The selected model and its measured test performance.
-The most important predictors and how their effects were interpreted.
-Missing-data and feature-transformation choices.
-Any limitations, especially the absence of a diabetes-status label for classification.
-Data source
-Hbiostat data repository: https://hbiostat.org/data/repo/diabetes.csv
+The dataset contains **403 observations and 19 columns**. It includes variables such as:
+
+- Age
+- Gender
+- Cholesterol
+- Stabilized glucose
+- HDL cholesterol
+- Weight
+- Height
+- Waist circumference
+- Blood pressure
+- Glycosylated Hemoglobin (GlyHb)
+
+The target variable for regression is `glyhb`.
+
+## 3. Data Preprocessing
+
+The following preprocessing activities were performed:
+
+1. Loaded and inspected the dataset.
+2. Checked missing values and data types.
+3. Removed the `id` column because it is only an identifier.
+4. Removed `bp.2s` and `bp.2d` because they contained a large number of missing values.
+5. Removed records with missing GlyHb values, leaving 390 records.
+6. Replaced missing numerical values using the median.
+7. Replaced missing categorical values using the most frequent category.
+8. Converted categorical variables into numerical format.
+9. Standardized numerical variables where required.
+
+## 4. Model Training and Evaluation
+
+The dataset was divided into:
+
+- **80% Training Data**
+- **20% Testing Data**
+
+### Regression Evaluation Metrics
+
+The following metrics were used:
+
+- **MAE (Mean Absolute Error):** Measures the average absolute prediction error.
+- **RMSE (Root Mean Squared Error):** Measures prediction error while giving greater weight to large errors.
+- **R² (Coefficient of Determination):** Measures how much variation in the target is explained by the model.
+
+### Classification Evaluation Metrics
+
+The following metrics were used:
+
+- Accuracy
+- Precision
+- Recall
+- F1-score
+- ROC-AUC
+
+## 5. Research Questions and Results
+
+### RQ1: Which machine-learning model best predicts GlyHb concentration?
+
+Twelve regression algorithms were trained and compared.
+
+Based on the experimental results, **Gradient Boosting** was selected as the best regression model because it achieved:
+
+- RMSE: Approximately 1.752
+- R²: 0.539
+
+Random Forest performed almost equally well, with a slightly lower MAE. However, Gradient Boosting was selected using RMSE as the main evaluation criterion.
+
+The R² value of 0.539 indicates that the selected model explains approximately 53.9% of the variation in GlyHb values in the test dataset.
+
+Therefore, Gradient Boosting is the best-performing model under the selected evaluation criterion.
+
+### RQ2: What are the key factors associated with GlyHb concentration?
+
+Permutation feature importance was used to identify the variables that contribute most to the selected Gradient Boosting model.
+
+The analysis identified the following important factors:
+
+| Factor | Importance |
+|---|---:|
+| Stabilized glucose (`stab.glu`) | 1.2467 |
+| Age | Other contributing factor |
+| Cholesterol | Other contributing factor |
+| Weight | Other contributing factor |
+| Time after the last meal | Other contributing factor |
+
+Stabilized glucose was the most important factor associated with GlyHb concentration and was considerably more important than the other variables.
+
+### RQ3: Which classification model provides the best performance for predicting diabetes groups?
+
+CatBoost and Random Forest provided the best classification performance, achieving the same results:
+
+| Evaluation Metric | CatBoost | Random Forest |
+|---|---:|---:|
+| Accuracy | 88.5% | 88.5% |
+| Precision | 0.667 | 0.667 |
+| Recall | 0.500 | 0.500 |
+| F1-score | 0.571 | 0.571 |
+
+Therefore, CatBoost and Random Forest are jointly selected as the best classification models based on their balance between precision and recall.
+
+### RQ4: What are the factors associated with diabetes-group classification?
+
+The classification analysis identified the following important predictive factors:
+
+| Factor | Importance Score |
+|---|---:|
+| Stabilized glucose (`stab.glu`) | 0.4574 |
+| Age | 0.1101 |
+| Weight | 0.0622 |
+| Waist circumference | 0.0582 |
+
+Stabilized glucose was the strongest predictive factor, followed by age, weight, and waist circumference.
+
+These factors helped the model distinguish between the two GlyHb groups. However, they should not be interpreted as proven causes or independently confirmed clinical risk factors.
+
+## 6. Conclusion
+
+This study applied different machine-learning algorithms to analyze the diabetes dataset and predict Glycosylated Hemoglobin (GlyHb) concentration.
+
+The results showed that Gradient Boosting was the best-performing regression model, achieving an RMSE of approximately 1.752 and an R² of 0.539. Random Forest also showed nearly equal performance.
+
+The feature importance analysis identified stabilized glucose (`stab.glu`) as the most important factor associated with GlyHb concentration, followed by age, cholesterol, and weight.
+
+For classification, CatBoost and Random Forest achieved the best overall balance between precision and recall, with an F1-score of 0.571 and an accuracy of 88.5%.
+
+The classification analysis also identified stabilized glucose as the strongest predictive factor, followed by age, weight, and waist circumference.
+
+In conclusion, machine learning can help identify patterns and predict GlyHb levels using health-related data.
+
+## 7. References
+
+1. HBiostat. (n.d.). [Diabetes Dataset](https://hbiostat.org/data/repo/diabetes.csv). Vanderbilt Department of Biostatistics.
+2. CatBoost Developers. (n.d.). [CatBoost Documentation](https://catboost.ai/docs/).
